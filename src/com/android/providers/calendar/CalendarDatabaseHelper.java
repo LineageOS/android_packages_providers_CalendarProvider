@@ -316,7 +316,12 @@ import java.util.TimeZone;
      * {@link #getInstance(android.content.Context)} instead.
      */
     /* package */ CalendarDatabaseHelper(Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        this(context, DATABASE_NAME);
+    }
+
+    @VisibleForTesting
+    CalendarDatabaseHelper(Context context, String databaseName) {
+        super(context, databaseName, /* factory= */ null, DATABASE_VERSION);
         if (LOGD) Log.d(TAG, "Creating OpenHelper");
 
         mSyncState = new SyncStateContentProviderHelper();

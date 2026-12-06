@@ -22,6 +22,7 @@ package {
 android_app {
     name: "CalendarProvider",
     defaults: ["platform_app_defaults"],
+    additional_manifests: [":CalendarProvider-budget-manifest"],
     static_libs: [
         "guava",
         "android-common",

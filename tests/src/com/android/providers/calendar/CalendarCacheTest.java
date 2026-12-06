@@ -17,6 +17,7 @@ package com.android.providers.calendar;
 
 import android.database.sqlite.SQLiteOpenHelper;
 import android.test.AndroidTestCase;
+import android.test.RenamingDelegatingContext;
 
 /**
  * Run various tests on CalendarCache
@@ -35,19 +36,31 @@ public class CalendarCacheTest extends AndroidTestCase {
     private static final String TIMEZONE_AMERICA_LOS_ANGELES = "America/Los_Angeles";
     private static final String TIMEZONE_AMERICA_DENVER = "America/Denver";
 
+    private RenamingDelegatingContext mTestContext;
+    private String mDbName;
+
     @Override
-    public void setUp() {
-        mDbHelper = CalendarDatabaseHelper.getInstance(getContext());
+    protected void setUp() throws Exception {
+        super.setUp();
+        mTestContext = new RenamingDelegatingContext(getContext(), "test_");
+        mDbName = "calendar-cache-" + getName() + ".db";
+        mTestContext.deleteDatabase(mDbName);
+        mDbHelper = new CalendarDatabaseHelper(mTestContext, mDbName);
         mCalendarCache = new CalendarCache(mDbHelper);
     }
 
     @Override
-    public void tearDown() {
+    protected void tearDown() throws Exception {
         if (mDbHelper != null) {
             mDbHelper.close();
             mDbHelper = null;
             mCalendarCache = null;
         }
+        if (mTestContext != null && mDbName != null) {
+            mTestContext.deleteDatabase(mDbName);
+            mDbName = null;
+        }
+        super.tearDown();
     }
 
     public void testGenerateCacheException() {
